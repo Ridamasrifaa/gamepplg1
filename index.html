@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduArcade Kokurikuler - Pro Smooth Mode</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <style>
+
+      :root {
+        --bg-color: #f0f6ff;
+        --primary-color: #7cb9e8;
+        --dark-blue: #2a4b7c;
+        --text-color: #4a5568;
+        --card-bg: #ffffff;
+        --light-blue: #e1eefb;
+        --danger-color: #ff7b7b;
+        --success-color: #62c370;
+        --warning-color: #ffa62b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Comic Sans MS",
+          "Segoe UI",
+          -apple-system,
+          sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 30px 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      header h1 {
+        color: var(--dark-blue);
+        font-size: 2.2rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 0px #fff;
+      }
+
+      header p {
+        color: #64748b;
+        margin-top: 8px;
+        font-size: 16px;
+      }
+
+      .container {
+        max-width: 1200px;
+        width: 100%;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 70px 25px;
+        text-align: center;
+        box-shadow: 0 12px 24px rgba(160, 180, 200, 0.2);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 3px solid transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 35px rgba(124, 185, 232, 0.4);
+        border-color: var(--primary-color);
+      }
+
+      .card .icon-wrapper {
+        background-color: var(--light-blue);
+        padding: 18px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+        color: var(--dark-blue);
+        display: inline-flex;
+      }
+
+      .card h3 {
+        font-size: 20px;
+        color: var(--dark-blue);
+        margin-bottom: 12px;
+      }
+
+      .card p {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+
+      .game-box {
+        background: var(--card-bg);
+        padding: 35px;
+        border-radius: 32px;
+        box-shadow: 0 15px 35px rgba(160, 180, 200, 0.25);
+        display: none;
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        border: 4px solid var(--light-blue);
+      }
+
+      .game-box.active {
+        display: block;
+        animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .screen-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--dark-blue);
+        border-bottom: 3px solid var(--light-blue);
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .lobby-view {
+        text-align: center;
+      }
+
+      .lobby-view p {
+        margin-bottom: 25px;
+        line-height: 1.6;
+        font-size: 16px;
+      }
+
+      .play-view {
+        display: none;
+      }
+
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 15px 24px;
+        margin: 8px 0;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 0px #5a9ecf;
+      }
+
+      .btn:hover {
+        background-color: #69a8d8;
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+
+      .btn-start {
+        background-color: var(--success-color);
+        box-shadow: 0 4px 0px #4da358;
+      }
+      .btn-start:hover {
+        background-color: #52b260;
+      }
+
+      .btn-back {
+        background-color: #e2e8f0;
+        color: #475569;
+        box-shadow: 0 4px 0px #cbd5e1;
+        margin-top: 20px;
+      }
+      .btn-back:hover {
+        background-color: #cbd5e1;
+      }
+
+
+      .arena-container {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        aspect-ratio: 16 / 9;
+        margin: 20px auto;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 4px solid var(--primary-color);
+        background-color: #1a1a2e;
+      }
+      #webcamVideo {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        display: none;
+      }
+      #gameCanvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+      }
+
+      .pause-overlay-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.85);
+        border: 2px solid var(--primary-color);
+        color: var(--dark-blue);
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+        display: none; /
+      }
+
+      .stats-bar {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        background-color: var(--light-blue);
+        padding: 15px 25px;
+        border-radius: 16px;
+        color: var(--dark-blue);
+        font-size: 18px;
+      }
+
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 25px 0;
+      }
+      .option-btn {
+        background-color: #f8fafc;
+        color: var(--text-color);
+        text-align: left;
+        justify-content: flex-start;
+        border: 2px solid #edf2f7;
+        box-shadow: none;
+      }
+      .option-btn:hover {
+        background-color: var(--light-blue);
+        border-color: var(--primary-color);
+      }
+
+
+      .mic-section {
+        text-align: center;
+        margin: 35px 0;
+      }
+      .mic-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        border: none;
+        color: white;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 20px rgba(106, 158, 203, 0.4);
+      }
+      .mic-circle.recording {
+        background-color: var(--danger-color);
+        animation: pulse-wave 1.5s infinite;
+      }
+
+
+      .cute-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(42, 75, 124, 0.4);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s ease;
+      }
+      .cute-modal-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .cute-modal {
+        background: white;
+        padding: 35px;
+        border-radius: 28px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        border: 4px solid var(--primary-color);
+        transform: scale(0.7);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .cute-modal-overlay.active .cute-modal {
+        transform: scale(1);
+      }
+      .cute-modal h2 {
+        color: var(--dark-blue);
+        margin-bottom: 12px;
+        font-size: 24px;
+      }
+      .cute-modal p {
+        font-size: 16px;
+        color: var(--text-color);
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+      .cute-modal .btn-modal {
+        width: auto;
+        min-width: 120px;
+        padding: 12px 25px;
+      }
+
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes pulse-wave {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(255, 123, 123, 0.7);
+        }
+        70% {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 15px rgba(255, 123, 123, 0);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(255, 123, 123, 0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>PlayFest PPLG</h1>
+      <p>Ajang bermain interaktif, seru, dan penuh kreativitas!</p>
+    </header>
+
+    <div class="container">
+      <div id="menuScreen" style="display: block">
+        <div class="menu-grid">
+          <div class="card" onclick="openGameLobby('quizScreen')">
+            <div class="icon-wrapper">
+              <i data-lucide="help-circle" size="36"></i>
+            </div>
+            <h3>Tebak Santai</h3>
+            <p>
+              Uji wawasanmu seputar SMKN 4 melalui 5 pertanyaan dalam kuis
+              interaktif ini.
+            </p>
+          </div>
+          <div class="card" onclick="openGameLobby('cameraScreen')">
+            <div class="icon-wrapper">
+              <i data-lucide="smile" size="36"></i>
+            </div>
+            <h3>Face Tracking</h3>
+            <p>
+              Gerakkan tubuh dan kepalamu untuk menghindari rintangan yang
+              datang.
+            </p>
+          </div>
+          <div class="card" onclick="openGameLobby('voiceScreen')">
+            <div class="icon-wrapper"><i data-lucide="mic" size="36"></i></div>
+            <h3>Kuis Suara</h3>
+            <p>
+              Gunakan fitur deteksi suara untuk menjawab kuis langsung lewat
+              suaramu.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizScreen" class="game-box">
+        <div class="screen-header">
+          <i data-lucide="help-circle"></i> Tebak Santai
+        </div>
+        <div class="lobby-view" id="quizLobby">
+          <p>Pilih satu jawaban yang paling tepat dari 5 opsi yang tersedia!</p>
+          <button class="btn btn-start" onclick="startQuizGameplay()">
+            <i data-lucide="play"></i> Mulai Game
+          </button>
+        </div>
+        <div class="play-view" id="quizPlay">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 14px;
+              margin-bottom: 12px;
+            "
+          >
+            <span id="quizProgress" style="color: #718096">Soal 1/5</span>
+            <span
+              id="quizScore"
+              style="font-weight: bold; color: var(--dark-blue)"
+              >Skor: 0</span
+            >
+          </div>
+          <h3
+            id="quizQuestion"
+            style="
+              line-height: 1.6;
+              margin-bottom: 15px;
+              color: var(--dark-blue);
+            "
+          >
+            Menyiapkan Pertanyaan...
+          </h3>
+          <div class="options-list" id="quizOptions"></div>
+        </div>
+        <button class="btn btn-back" onclick="goBackToMenu()">
+          <i></i> Kembali
+        </button>
+      </div>
+
+      <div id="cameraScreen" class="game-box">
+        <div class="screen-header">
+          <i data-lucide="smile"></i> Face Tracking
+        </div>
+
+        <div class="lobby-view" id="cameraLobby">
+          <p>
+            <strong>Siap untuk memulai?</strong>
+            Klik di bawah untuk mengaktifkan kamera dan fitur pelacakan wajah
+            otomatis.
+          </p>
+          <div
+            id="loadingAi"
+            style="
+              display: none;
+              color: var(--dark-blue);
+              font-weight: bold;
+              margin: 15px 0;
+            "
+          >
+            Menyiapkan Kamera harap tunggu...
+          </div>
+          <button
+            class="btn btn-start"
+            id="btnStartCam"
+            onclick="setupCameraStream()"
+          >
+            <i data-lucide="video"></i> Hubungkan Kamera
+          </button>
+        </div>
+
+        <div class="play-view" id="cameraPlay">
+          <div class="stats-bar">
+            <div>
+              Waktu:
+              <span id="cameraTimer" style="color: var(--danger-color)"
+                >01:00</span
+              >
+            </div>
+            <div>
+              Nyawa:
+              <span id="cameraLives" style="color: var(--danger-color)"
+                >❤️ ❤️ ❤️</span
+              >
+            </div>
+            <div>Skor: <span id="cameraScore">0</span></div>
+          </div>
+
+          <div class="arena-container">
+            <button
+              class="pause-overlay-btn"
+              id="btnTogglePause"
+              onclick="toggleCameraPause()"
+            >
+              <i data-lucide="pause" id="pauseIcon"></i>
+            </button>
+
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="gameCanvas"></canvas>
+          </div>
+
+          <div id="actionPlayArea" style="text-align: center; margin-top: 15px">
+            <button
+              class="btn btn-start"
+              id="btnActionStart"
+              onclick="triggerActualGameplay()"
+              style="max-width: 300px"
+            >
+              <i data-lucide="play-circle"></i> Mulai Game
+            </button>
+            <p
+              id="gameTipText"
+              style="font-size: 14px; margin-top: 8px; color: #718096"
+            >
+              Posisikan wajahmu di tengah layar sebelum mulai!
+            </p>
+          </div>
+        </div>
+
+        <button
+          class="btn btn-back"
+          onclick="endCameraGame()"
+          style="margin-top: 25px"
+        >
+          <i></i> Kembali
+        </button>
+      </div>
+
+      <div id="voiceScreen" class="game-box">
+        <div class="screen-header"><i data-lucide="mic"></i> Kuis Suara</div>
+        <div class="lobby-view" id="voiceLobby">
+          <p>
+            Klik tombol mikrofon di dalam game, lalu sebutkan jawaban kamu
+            dengan lantang!
+          </p>
+          <button class="btn btn-start" onclick="startVoiceGameplay()">
+            <i data-lucide="play"></i> Mulai Game
+          </button>
+        </div>
+        <div class="play-view" id="voicePlay">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 14px;
+              margin-bottom: 12px;
+            "
+          >
+            <span id="voiceProgress" style="color: #718096">Soal 1/5</span>
+            <span
+              id="voiceScore"
+              style="font-weight: bold; color: var(--dark-blue)"
+              >Skor: 0</span
+            >
+          </div>
+          <h3
+            id="voiceQuestion"
+            style="
+              line-height: 1.6;
+              margin-bottom: 15px;
+              color: var(--dark-blue);
+            "
+          >
+            Pertanyaan...
+          </h3>
+          <div class="mic-section">
+            <button class="mic-circle" id="micButton">
+              <i data-lucide="mic" size="36"></i>
+            </button>
+            <p style="margin-top: 15px; font-size: 14px; color: #718096">
+              Ketuk mikrofon sebelum berbicara
+            </p>
+            <p id="transcriptText" style="font-style: italic; margin-top: 10px">
+              Menunggu suara kamu...
+            </p>
+          </div>
+        </div>
+        <button class="btn btn-back" onclick="goBackToMenu()">
+          <i></i> Kembali
+        </button>
+      </div>
+    </div>
+
+    <div class="cute-modal-overlay" id="customAlert">
+      <div class="cute-modal">
+        <h2 id="modalTitle">Notifikasi</h2>
+        <p id="modalMessage">Pesan disini...</p>
+        <button class="btn btn-modal" onclick="closeCuteModal()">Oke!</button>
+      </div>
+    </div>
+
+    <div class="cute-modal-overlay" id="confirmLeaveModal" aria-hidden="true">
+      <div class="cute-modal">
+        <h2 id="confirmTitle">Konfirmasi</h2>
+        <p id="confirmMessage">
+          Yakin mau tinggalkan permainan? Progressmu akan hilang.
+        </p>
+        <div
+          style="
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 8px;
+          "
+        >
+          <button class="btn btn-modal" id="confirmYesBtn">Tinggalkan</button>
+          <button class="btn btn-modal" id="confirmNoBtn">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      function showCuteModal(title, msg, callback = null) {
+        document.getElementById("modalTitle").innerText = title;
+        document.getElementById("modalMessage").innerText = msg;
+        const overlay = document.getElementById("customAlert");
+        overlay.classList.add("active");
+
+        overlay.querySelector(".btn-modal").onclick = () => {
+          overlay.classList.remove("active");
+          if (callback) callback();
+        };
+      }
+      function closeCuteModal() {
+        document.getElementById("customAlert").classList.remove("active");
+      }
+
+      function showConfirmLeave(message, onConfirm) {
+        const overlay = document.getElementById("confirmLeaveModal");
+        document.getElementById("confirmMessage").innerText =
+          message || document.getElementById("confirmMessage").innerText;
+        overlay.classList.add("active");
+        overlay.querySelector("#confirmYesBtn").onclick = () => {
+          overlay.classList.remove("active");
+          if (onConfirm) onConfirm();
+        };
+        overlay.querySelector("#confirmNoBtn").onclick = () => {
+          overlay.classList.remove("active");
+        };
+      }
+
+      function openGameLobby(screenId) {
+        document.getElementById("menuScreen").style.display = "none";
+        document
+          .querySelectorAll(".game-box")
+          .forEach((box) => box.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+
+        document.getElementById("quizLobby").style.display = "block";
+        document.getElementById("quizPlay").style.display = "none";
+        document.getElementById("cameraLobby").style.display = "block";
+        document.getElementById("cameraPlay").style.display = "none";
+        document.getElementById("voiceLobby").style.display = "block";
+        document.getElementById("voicePlay").style.display = "none";
+      }
+
+      function goBackToMenu() {
+        const quizPlaying =
+          document.getElementById("quizPlay").style.display === "block";
+        const voicePlaying =
+          document.getElementById("voicePlay").style.display === "block";
+        const cameraPlaying = !!isGameRunning;
+
+        if (quizPlaying || voicePlaying || cameraPlaying) {
+          showConfirmLeave(
+            "Yakin mau tinggalkan permainan? Progressmu akan hilang.",
+            () => {
+              if (cameraPlaying) {
+                stopAllGameIntervals();
+                if (videoElement.srcObject) {
+                  const stream = videoElement.srcObject;
+                  const tracks = stream.getTracks();
+                  tracks.forEach((track) => {
+                    track.stop();
+                    track.enabled = false;
+                  });
+                  videoElement.srcObject = null;
+                }
+                videoElement.pause();
+                videoElement.src = "";
+                videoElement.load();
+                canvasCtx.clearRect(
+                  0,
+                  0,
+                  canvasElement.width,
+                  canvasElement.height,
+                );
+                isGameRunning = false;
+              }
+
+              document
+                .querySelectorAll(".game-box")
+                .forEach((box) => box.classList.remove("active"));
+              document.getElementById("menuScreen").style.display = "block";
+            },
+          );
+          return;
+        }
+
+        document
+          .querySelectorAll(".game-box")
+          .forEach((box) => box.classList.remove("active"));
+        document.getElementById("menuScreen").style.display = "block";
+      }
+
+      // GAME 1: QUIZ 5 PILIHAN
+
+      const quizData = [
+        {
+          q: "Berapa jumlah jurusan di SMKN 4 Tasikmalaya?",
+          a: ["Tiga", "Empat", "Lima"],
+          correct: 2,
+        },
+        {
+          q: "Apa jurusan yang fokus pada aplikasi & gim?",
+          a: ["PPLG", "TKJ", "DKV"],
+          correct: 0,
+        },
+        {
+          q: "Apa nama mata pelajaran yang fokus ke coding?",
+          a: ["Matematika", "Pemrograman", "Bahasa"],
+          correct: 1,
+        },
+        {
+          q: "Jurusan yang fokus pada jaringan komputer adalah...",
+          a: ["PPLG", "TJKT", "DKV"],
+          correct: 1,
+        },
+        {
+          q: "Apa kepanjangan dari singkatan PPLG?",
+          a: [
+            "Pengembangan Perangkat Lunak & Gim",
+            "Program Pelatihan Luar Gim",
+            "Pusat Pengembangan Latihan Gim",
+          ],
+          correct: 0,
+        },
+      ];
+      let currentQuizIndex = 0,
+        quizScoreValue = 0;
+
+      function startQuizGameplay() {
+        document.getElementById("quizLobby").style.display = "none";
+        document.getElementById("quizPlay").style.display = "block";
+        currentQuizIndex = 0;
+        quizScoreValue = 0;
+        showQuizQuestion();
+      }
+
+      function showQuizQuestion() {
+        if (currentQuizIndex >= quizData.length) {
+          showCuteModal(
+            "Kuis Selesai!",
+            `Skor kamu: ${quizScoreValue}/${quizData.length}`,
+            goBackToMenu,
+          );
+          return;
+        }
+        document.getElementById("quizProgress").innerText =
+          `Soal ${currentQuizIndex + 1}/5`;
+        document.getElementById("quizScore").innerText =
+          `Skor: ${quizScoreValue}`;
+        document.getElementById("quizQuestion").innerText =
+          quizData[currentQuizIndex].q;
+
+        let optionsContainer = document.getElementById("quizOptions");
+        optionsContainer.innerHTML = "";
+        quizData[currentQuizIndex].a.forEach((opt, idx) => {
+          let btn = document.createElement("button");
+          btn.className = "btn option-btn";
+          btn.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+          btn.onclick = () => {
+            if (idx === quizData[currentQuizIndex].correct) {
+              quizScoreValue++;
+              showCuteModal("Hebat! ✨", "Jawaban kamu benar!", () => {
+                currentQuizIndex++;
+                showQuizQuestion();
+              });
+            } else {
+              showCuteModal("Yah Salah", "Tetap semangat coba lagi ya!", () => {
+                currentQuizIndex++;
+                showQuizQuestion();
+              });
+            }
+          };
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      // GAME 2: DETEKSI CAMERA
+
+      const videoElement = document.getElementById("webcamVideo");
+      const canvasElement = document.getElementById("gameCanvas");
+      const canvasCtx = canvasElement.getContext("2d");
+
+      let poseDetector = null;
+      let cameraActiveLoop = null;
+      let camScore = 0;
+      let lives = 3;
+      let playerX = 400;
+      let playerY = 225;
+      let obstacles = [];
+      let spawnLoopId = null;
+      let gameTimerLoopId = null;
+
+      let isCameraReady = false;
+      let isGameRunning = false;
+      let isPaused = false;
+      let timeLeft = 60;
+      let speedMultiplier = 1.0;
+
+      function initPoseDetector() {
+        poseDetector = new Pose({
+          locateFile: (file) =>
+            `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
+        });
+
+        poseDetector.setOptions({
+          modelComplexity: 0,
+          smoothLandmarks: true,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+        });
+
+        poseDetector.onResults((results) => {
+          canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+          canvasCtx.save();
+          canvasCtx.translate(canvasElement.width, 0);
+          canvasCtx.scale(-1, 1);
+          canvasCtx.drawImage(
+            results.image,
+            0,
+            0,
+            canvasElement.width,
+            canvasElement.height,
+          );
+          canvasCtx.restore();
+
+          if (!isGameRunning) {
+            if (!isPaused) {
+              canvasCtx.font = "20px 'Comic Sans MS'";
+              canvasCtx.fillStyle = "rgba(255, 255, 255, 0.9)";
+              canvasCtx.textAlign = "center";
+              canvasCtx.fillText(
+                "Silakan Tekan Tombol 'Mulai Game' Di Bawah!",
+                canvasElement.width / 2,
+                canvasElement.height / 2,
+              );
+            }
+            return;
+          }
+
+          if (isPaused) {
+            drawPauseScreen();
+            return;
+          }
+
+          if (results.poseLandmarks && results.poseLandmarks[0]) {
+            let nose = results.poseLandmarks[0];
+            let targetX = (1 - nose.x) * canvasElement.width;
+            let targetY = nose.y * canvasElement.height;
+
+            if (targetX < 40) targetX = 40;
+            if (targetX > canvasElement.width - 40)
+              targetX = canvasElement.width - 40;
+            if (targetY < 40) targetY = 40;
+            if (targetY > canvasElement.height - 40)
+              targetY = canvasElement.height - 40;
+
+            playerX = targetX;
+            playerY = targetY;
+          }
+
+          drawGameElements();
+        });
+      }
+      function endCameraGame() {
+        if (isGameRunning) {
+          showConfirmLeave(
+            "Yakin mau tinggalkan permainan? Progressmu akan hilang.",
+            () => {
+              stopAllGameIntervals();
+
+              if (videoElement.srcObject) {
+                const stream = videoElement.srcObject;
+                const tracks = stream.getTracks();
+                tracks.forEach((track) => {
+                  track.stop();
+                  track.enabled = false;
+                });
+                videoElement.srcObject = null;
+              }
+              if (cameraActiveLoop) {
+                cameraActiveLoop = null;
+              }
+
+              videoElement.pause();
+              videoElement.src = "";
+              videoElement.load();
+              canvasCtx.clearRect(
+                0,
+                0,
+                canvasElement.width,
+                canvasElement.height,
+              );
+
+              isGameRunning = false;
+              goBackToMenu();
+            },
+          );
+          return;
+        }
+
+        stopAllGameIntervals();
+
+        if (videoElement.srcObject) {
+          const stream = videoElement.srcObject;
+          const tracks = stream.getTracks();
+
+          tracks.forEach((track) => {
+            track.stop();
+            track.enabled = false;
+          });
+
+          videoElement.srcObject = null;
+        }
+        if (cameraActiveLoop) {
+          cameraActiveLoop = null;
+        }
+
+        videoElement.pause();
+        videoElement.src = "";
+        videoElement.load();
+        canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+        goBackToMenu();
+      }
+      function setupCameraStream() {
+        document.getElementById("loadingAi").style.display = "block";
+        document.getElementById("btnStartCam").disabled = true;
+
+        if (!poseDetector) {
+          initPoseDetector();
+        }
+
+        navigator.mediaDevices
+          .getUserMedia({
+            video: {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              frameRate: { ideal: 30 },
+            },
+            audio: false,
+          })
+          .then((stream) => {
+            videoElement.srcObject = stream;
+            canvasElement.width = 800;
+            canvasElement.height = 450;
+
+            cameraActiveLoop = new Camera(videoElement, {
+              onFrame: async () => {
+                await poseDetector.send({ image: videoElement });
+              },
+              width: 1280,
+              height: 720,
+            });
+
+            cameraActiveLoop.start().then(() => {
+              document.getElementById("loadingAi").style.display = "none";
+              document.getElementById("btnStartCam").disabled = false;
+              document.getElementById("cameraLobby").style.display = "none";
+              document.getElementById("cameraPlay").style.display = "block";
+
+              isCameraReady = true;
+              isGameRunning = false;
+              isPaused = false;
+              document.getElementById("btnTogglePause").style.display = "none";
+              document.getElementById("actionPlayArea").style.display = "block";
+            });
+          })
+          .catch((err) => {
+            showCuteModal(
+              "Gagal Akses",
+              "Kamera tidak diizinkan atau tidak didukung.",
+            );
+            document.getElementById("loadingAi").style.display = "none";
+            document.getElementById("btnStartCam").disabled = false;
+          });
+      }
+
+      function triggerActualGameplay() {
+        document.getElementById("actionPlayArea").style.display = "none";
+        document.getElementById("btnTogglePause").style.display = "flex";
+
+        camScore = 0;
+        lives = 3;
+        obstacles = [];
+        timeLeft = 60;
+        speedMultiplier = 1.0;
+        isGameRunning = true;
+        isPaused = false;
+
+        updatePauseIconDisplay();
+        document.getElementById("cameraScore").innerText = camScore;
+        updateLivesDisplay();
+        updateTimerDisplay();
+
+        initTimerInterval();
+        initSpawnInterval();
+      }
+
+      function initTimerInterval() {
+        if (gameTimerLoopId) clearInterval(gameTimerLoopId);
+        gameTimerLoopId = setInterval(() => {
+          if (!isGameRunning || isPaused) return;
+          timeLeft--;
+          speedMultiplier += 0.25;
+
+          updateTimerDisplay();
+          if (timeLeft <= 0) {
+            stopAllGameIntervals();
+            showCuteModal(
+              "Hebat Banget!",
+              `Skor akhir: ${camScore} poin.`,
+              resetToCameraLobbyState,
+            );
+          }
+        }, 1000);
+      }
+
+      function createMeteor() {
+        obstacles.push({
+          x: Math.random() * (canvasElement.width - 40),
+          y: -40,
+          size: 40,
+          speed: (Math.random() * 4 + 5.0) * speedMultiplier,
+        });
+      }
+
+      function initSpawnInterval() {
+        if (spawnLoopId) clearInterval(spawnLoopId);
+
+        spawnLoopId = setInterval(() => {
+          if (!isGameRunning || isPaused) return;
+          createMeteor();
+        }, 300);
+      }
+
+      function toggleCameraPause() {
+        if (!isGameRunning) return;
+
+        isPaused = true;
+        showCuteModal(
+          "Game di-Pause ⏸️",
+          "Mau lanjut berjuang atau mau udahan?",
+          () => {
+            isPaused = false;
+            updatePauseIconDisplay();
+          },
+        );
+        updatePauseIconDisplay();
+      }
+
+      function updatePauseIconDisplay() {
+        const iconElement = document.getElementById("pauseIcon");
+        if (isPaused) {
+          iconElement.setAttribute("data-lucide", "play");
+          document.getElementById("btnTogglePause").style.borderColor =
+            "var(--success-color)";
+        } else {
+          iconElement.setAttribute("data-lucide", "pause");
+          document.getElementById("btnTogglePause").style.borderColor =
+            "var(--primary-color)";
+        }
+        lucide.createIcons();
+      }
+
+      function drawPauseScreen() {
+        canvasCtx.fillStyle = "rgba(26, 26, 46, 0.7)";
+        canvasCtx.fillRect(0, 0, canvasElement.width, canvasElement.height);
+        canvasCtx.font = "bold 32px 'Comic Sans MS'";
+        canvasCtx.fillStyle = "#ffffff";
+        canvasCtx.textAlign = "center";
+        canvasCtx.fillText(
+          "GAME DI-PAUSE",
+          canvasElement.width / 2,
+          canvasElement.height / 2,
+        );
+      }
+
+      function updateTimerDisplay() {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        document.getElementById("cameraTimer").innerText =
+          `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+      }
+
+      function updateLivesDisplay() {
+        let hearts = Array(lives).fill("❤️ ").join("");
+        if (lives === 0) hearts = "DEAD 💀";
+        document.getElementById("cameraLives").innerText = hearts;
+      }
+
+      function drawGameElements() {
+        canvasCtx.font = "55px Arial";
+        canvasCtx.textAlign = "center";
+        canvasCtx.textBaseline = "middle";
+        canvasCtx.fillText("🐸", playerX, playerY);
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          let obs = obstacles[i];
+          obs.y += obs.speed;
+          canvasCtx.font = "38px Arial";
+          canvasCtx.fillText("☄️", obs.x + 20, obs.y + 20);
+
+          let dx = obs.x + 20 - playerX;
+          let dy = obs.y + 20 - playerY;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 35) {
+            obstacles.splice(i, 1);
+            lives--;
+            camScore = Math.max(0, camScore - 10);
+            document.getElementById("cameraScore").innerText = camScore;
+            updateLivesDisplay();
+
+            if (lives <= 0) {
+              stopAllGameIntervals();
+              showCuteModal(
+                "Game Over! 💀",
+                `Skor kamu: ${camScore}. Coba lagi ya!`,
+                resetToCameraLobbyState,
+              );
+              return;
+            }
+            continue;
+          }
+
+          if (obs.y > canvasElement.height) {
+            obstacles.splice(i, 1);
+            camScore += 10;
+            document.getElementById("cameraScore").innerText = camScore;
+          }
+        }
+      }
+
+      function stopAllGameIntervals() {
+        isGameRunning = false;
+        if (spawnLoopId) {
+          clearInterval(spawnLoopId);
+          spawnLoopId = null;
+        }
+        if (gameTimerLoopId) {
+          clearInterval(gameTimerLoopId);
+          gameTimerLoopId = null;
+        }
+        obstacles = [];
+      }
+
+      function resetToCameraLobbyState() {
+        stopAllGameIntervals();
+        isGameRunning = false;
+        isPaused = false;
+        document.getElementById("btnTogglePause").style.display = "none";
+        document.getElementById("actionPlayArea").style.display = "block";
+      }
+
+      // GAME 3: VOICE NOTE QUIZ
+
+      const voiceData = [
+        { q: "Sebutkan warna dasar bendera Indonesia!", a: "merah putih" },
+        { q: "Smk bisa,smk hebat,smk negeri 4...", a: "bisa hebat" },
+        { q: "Ibukota negara Indonesia saat ini adalah kota?", a: "jakarta" },
+        { q: "Hewan apa yang suaranya mengeong?", a: "kucing" },
+        { q: "Lawan kata dari kata 'panas' adalah...", a: "dingin" },
+      ];
+      let currentVoiceIndex = 0,
+        voiceScoreValue = 0;
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition;
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "id-ID";
+        recognition.onstart = () => {
+          document.getElementById("micButton").classList.add("recording");
+          document.getElementById("transcriptText").innerText =
+            "Mendengarkan... Silakan bicara! 🎙️";
+        };
+        recognition.onerror = () => {
+          document.getElementById("micButton").classList.remove("recording");
+          document.getElementById("transcriptText").innerText =
+            "Suara kurang jelas, coba klik lagi.";
+        };
+        recognition.onresult = (event) => {
+          document.getElementById("micButton").classList.remove("recording");
+          const text = event.results[0][0].transcript.toLowerCase().trim();
+          document.getElementById("transcriptText").innerText =
+            `Terbaca: "${text}"`;
+
+          if (text.includes(voiceData[currentVoiceIndex].a)) {
+            voiceScoreValue++;
+            showCuteModal(
+              "Mantap! ",
+              "Suara kamu terbaca dengan benar!",
+              () => {
+                currentVoiceIndex++;
+                showVoiceQuestion();
+              },
+            );
+          } else {
+            showCuteModal(
+              "Kurang Tepat",
+              `Jawabannya adalah: ${voiceData[currentVoiceIndex].a}`,
+              () => {
+                currentVoiceIndex++;
+                showVoiceQuestion();
+              },
+            );
+          }
+        };
+      }
+
+      function startVoiceGameplay() {
+        if (!SpeechRecognition) {
+          showCuteModal("Ups!", "Browser kamu gak support sensor suara.");
+          return;
+        }
+        document.getElementById("voiceLobby").style.display = "none";
+        document.getElementById("voicePlay").style.display = "block";
+        currentVoiceIndex = 0;
+        voiceScoreValue = 0;
+        showVoiceQuestion();
+      }
+
+      function showVoiceQuestion() {
+        if (currentVoiceIndex >= voiceData.length) {
+          showCuteModal(
+            "Selesai! 🎙️",
+            `Total skor kuis suara kamu: ${voiceScoreValue}/${voiceData.length}`,
+            goBackToMenu,
+          );
+          return;
+        }
+        document.getElementById("voiceProgress").innerText =
+          `Soal ${currentVoiceIndex + 1}/5`;
+        document.getElementById("voiceScore").innerText =
+          `Skor: ${voiceScoreValue}`;
+        document.getElementById("voiceQuestion").innerText =
+          voiceData[currentVoiceIndex].q;
+        document.getElementById("transcriptText").innerText =
+          "Menunggu suara kamu...";
+      }
+
+      document.getElementById("micButton").onclick = () => {
+        if (recognition) recognition.start();
+      };
+    </script>
+  </body>
+</html>
